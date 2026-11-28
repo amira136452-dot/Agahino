@@ -9,7 +9,7 @@
 <header class="head"><div><h1><img src="./icon.svg" alt="" width="38" height="38" style="vertical-align:middle;margin-left:8px">پنل ناظر آگهینو</h1><div class="muted">بررسی و تصمیم‌گیری درباره آگهی‌ها</div><div class="actions"><a class="refresh" style="text-decoration:none;padding:8px 12px;border-radius:10px" href="./">صفحه اصلی</a><a class="refresh" style="text-decoration:none;padding:8px 12px;border-radius:10px" href="./profile.html">پنل کاربری</a></div></div><div class="actions"><button class="refresh" onclick="loadQueue()">به‌روزرسانی</button><button class="refresh" onclick="logout()">خروج</button></div></header>
 <div id="message" class="muted">در حال بررسی دسترسی…</div><section class="card"><h2>سفارش‌های تبلیغاتی فروشگاه‌ها</h2><p class="muted">درخواست‌ها را بررسی کنید؛ برای سفارش طراحی، یادداشت و وضعیت پیگیری ثبت کنید. تبلیغ فقط پس از تأیید شما فعال می‌شود.</p><div id="campaignQueue" class="muted">در حال دریافت سفارش‌ها…</div></section><section id="queue"></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script><script>
 const SUPABASE_URL='https://zfenskabbrhssqxxcasw.supabase.co';
 const SUPABASE_KEY='sb_publishable_4vcGwG6QhV5gTaJWyIwckQ_NQ2nK6Kq';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
