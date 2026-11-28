@@ -10,7 +10,7 @@
 <div class="panel"><h3 style="margin-top:0">درخواست‌های من</h3><div id="tickets"><div class="empty">در حال دریافت…</div></div></div>
 <section class="panel" id="threadPanel"><div id="threadTitle"><b>یک درخواست را انتخاب کنید</b></div><div id="thread" class="messages" style="margin:12px 0"><div class="empty">پاسخ‌ها و پیام‌های این درخواست اینجا نمایش داده می‌شوند.</div></div><form id="replyForm" style="display:none"><div class="field"><label>پیوست اختیاری (عکس یا PDF، حداکثر ۱۰ مگابایت)</label><input id="replyFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div><div class="field"><label for="reply">پیام شما</label><textarea id="reply" maxlength="3000" required placeholder="پاسخ یا توضیح تکمیلی…"></textarea></div><button class="btn" type="submit">ارسال پیام</button></form></section>
 </div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script><script>
 const db=window.supabase.createClient('https://zfenskabbrhssqxxcasw.supabase.co','sb_publishable_4vcGwG6QhV5gTaJWyIwckQ_NQ2nK6Kq');
 const $=id=>document.getElementById(id);let me=null,activeTicket=null;
 const allowed=['image/jpeg','image/png','image/webp','application/pdf'];
