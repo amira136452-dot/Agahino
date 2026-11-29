@@ -183,7 +183,7 @@ async function handlePhoneAuth(e){
   if(phoneAuthMode==='signup'){
    result=await db.auth.signUp({phone,password,options:{data:name?{name}:{}}});
    if(result.error)throw result.error;
-   if(!result.data.session){toast('حساب ساخته شد، اما ورود خودکار انجام نشد. تنظیم تأیید شماره باید بررسی شود.');return}
+   if(!result.data.session){const message='حساب ثبت شد، اما ورود کامل نشد؛ شماره موبایل هنوز تأیید نشده است. تا زمان فعال‌شدن روش امن تأیید شماره، دوباره ثبت‌نام نکنید و با پشتیبانی تماس بگیرید.';const feedback=document.getElementById('accountAuthMessage');if(feedback){feedback.textContent=message;feedback.style.display='block'}toast(message);return}
   }else{
    result=await db.auth.signInWithPassword({phone,password});
    if(result.error)throw result.error;
