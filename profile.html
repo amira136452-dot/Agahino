@@ -8,7 +8,15 @@
 <div id="dashboard" class="grid" style="display:none"><aside><section class="card"><div class="profile-name" id="userName">کاربر آگهینو</div><div class="muted" id="userContact"></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><div class="hint">شناسه حساب</div><div class="hint" id="userId" style="direction:ltr;word-break:break-all"></div><button class="btn outline" style="width:100%;margin-top:14px" onclick="logout()">خروج از حساب</button></section>
 <section class="card"><b>خلاصه آگهی‌ها</b><p class="muted" id="counts">در حال دریافت…</p><a class="btn primary" style="width:100%;text-align:center" href="./index.html" >＋ ثبت آگهی جدید</a></section></aside>
 <section><div class="card"><b>آگهی‌های من</b><div class="tabs" id="tabs"><button class="btn outline tab active" data-filter="all">همه</button><button class="btn outline tab" data-filter="published">منتشرشده</button><button class="btn outline tab" data-filter="pending_review">در انتظار تأیید</button><button class="btn outline tab" data-filter="rejected">ردشده</button><button class="btn outline tab" data-filter="sold">فروخته‌شده</button></div><div id="ads"><div class="empty">در حال دریافت آگهی‌ها…</div></div></div>
-<div class="card"><b>اطلاعات حساب</b><p class="muted">اطلاعات زیر از حساب ورود شما خوانده می‌شود.</p><div class="field"><label>نام نمایشی</label><input id="editName" maxlength="50" placeholder="نام شما"></div><button class="btn primary" onclick="saveName()">ذخیره نام</button><p class="hint">تغییر شماره موبایل یا ایمیل از تنظیمات احراز هویت انجام می‌شود.</p></div></section></div></main><div class="toast" id="toast"></div>
+<div class="card"><b>اطلاعات حساب</b><p class="muted">اطلاعات زیر از حساب ورود شما خوانده می‌شود.</p><div class="field"><label>نام نمایشی</label><input id="editName" maxlength="50" placeholder="نام شما"></div><button class="btn primary" onclick="saveName()">ذخیره نام</button><p class="hint">تغییر شماره موبایل یا ایمیل از تنظیمات احراز هویت انجام می‌شود.</p></div>
+<div class="card" id="feedbackCard"><b>نظرسنجی آگهینو</b><p class="muted">نظر شما کمک می‌کند آگهینو را بهتر کنیم. پاسخ‌ها فقط برای بهبود خدمات استفاده می‌شوند.</p>
+<form id="feedbackForm">
+<div class="field"><label for="feedbackRating">در مجموع چقدر از آگهینو راضی هستید؟</label><select id="feedbackRating" required><option value="">انتخاب کنید</option><option value="5">۵ - خیلی راضی</option><option value="4">۴ - راضی</option><option value="3">۳ - متوسط</option><option value="2">۲ - ناراضی</option><option value="1">۱ - خیلی ناراضی</option></select></div>
+<div class="field"><label for="feedbackEase">کار با آگهینو چقدر آسان بود؟</label><select id="feedbackEase" required><option value="">انتخاب کنید</option><option value="easy">آسان</option><option value="average">معمولی</option><option value="hard">سخت</option></select></div>
+<div class="field"><label for="feedbackFeature">دوست دارید کدام بخش بهتر یا اضافه شود؟</label><select id="feedbackFeature" required><option value="">انتخاب کنید</option><option>جست‌وجو و دسته‌بندی آگهی‌ها</option><option>ثبت آگهی و بارگذاری عکس</option><option>ورود و حساب کاربری</option><option>پیام‌رسانی خریدار و فروشنده</option><option>امنیت و بررسی آگهی‌ها</option><option>سرعت و ظاهر برنامه</option><option>امکانات دیگر</option></select></div>
+<div class="field"><label for="feedbackComment">پیشنهاد یا توضیح شما (اختیاری)</label><textarea id="feedbackComment" maxlength="1200" rows="3" placeholder="چه چیزی را بهتر کنیم؟"></textarea></div>
+<button class="btn primary" id="feedbackSubmit" type="submit">ارسال نظر</button><p class="hint" id="feedbackStatus" aria-live="polite"></p>
+</form></div></section></div></main><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script><script>
 const db=window.supabase.createClient('https://zfenskabbrhssqxxcasw.supabase.co','sb_publishable_4vcGwG6QhV5gTaJWyIwckQ_NQ2nK6Kq');let user=null,allAds=[],filter='all';
 const labels={draft:'پیش‌نویس',pending_review:'در انتظار بررسی ناظر',published:'منتشر شده',rejected:'رد شده',sold:'فروخته شده',archived:'بایگانی شده'};
@@ -21,6 +29,16 @@ document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.cl
 async function setStatus(id,status){const {error}=await db.from('ads').update({status,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',user.id);if(error){toast('تغییر وضعیت انجام نشد: '+error.message);return}toast(status==='sold'?'آگهی فروخته‌شده ثبت شد.':'درخواست بازنشر برای بررسی ثبت شد.');await load()}
 async function removeAd(id){if(!confirm('آگهی حذف شود؟ این کار قابل بازگشت نیست.'))return;const {error}=await db.from('ads').delete().eq('id',id).eq('user_id',user.id);if(error){toast('حذف انجام نشد: '+error.message);return}toast('آگهی حذف شد.');await load()}
 async function saveName(){const name=document.getElementById('editName').value.trim();if(!name){toast('نام را وارد کنید.');return}const {error}=await db.auth.updateUser({data:{...user.user_metadata,name}});if(error){toast('ذخیره نام انجام نشد: '+error.message);return}user=(await db.auth.getUser()).data.user;document.getElementById('userName').textContent=name;toast('نام ذخیره شد.')}
+async function submitFeedback(e){
+ e.preventDefault();
+ const button=document.getElementById('feedbackSubmit'),status=document.getElementById('feedbackStatus');
+ button.disabled=true;button.textContent='در حال ارسال…';status.textContent='';
+ const {error}=await db.from('user_feedback').insert({user_id:user.id,rating:Number(document.getElementById('feedbackRating').value),ease_of_use:document.getElementById('feedbackEase').value,desired_feature:document.getElementById('feedbackFeature').value,comment:document.getElementById('feedbackComment').value.trim()});
+ button.disabled=false;button.textContent='ارسال نظر';
+ if(error){status.textContent='ارسال نظر انجام نشد: '+error.message;return}
+ document.getElementById('feedbackForm').reset();status.textContent='ممنون از اینکه به بهتر شدن آگهینو کمک کردید.';
+}
+document.getElementById('feedbackForm').addEventListener('submit',submitFeedback);
 async function logout(){await db.auth.signOut();location.href='./index.html'}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 init();
