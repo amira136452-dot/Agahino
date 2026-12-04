@@ -1,4 +1,4 @@
-const CACHE_NAME = "agahino-shell-v33";
+const CACHE_NAME = "agahino-shell-v34";
 const APP_FILES = ["./", "./index.html", "./manifest.webmanifest?v=green3", "./manifest-user.webmanifest", "./manifest-moderator.webmanifest", "./profile.html", "./admin.html", "./messages.html", "./support.html", "./install.html", "./icon.svg?v=green3"];
 
 self.addEventListener("install", (event) => {
