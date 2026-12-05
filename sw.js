@@ -1,5 +1,5 @@
-const CACHE_NAME = "agahino-shell-v36";
-const APP_FILES = ["./", "./index.html", "./manifest.webmanifest?v=green3", "./manifest-user.webmanifest", "./manifest-moderator.webmanifest", "./profile.html", "./admin.html", "./messages.html", "./support.html", "./install.html", "./icon.svg?v=green3"];
+const CACHE_NAME = "agahino-shell-v37";
+const APP_FILES = ["./", "./index.html", "./manifest.webmanifest?v=green4", "./manifest-user.webmanifest", "./manifest-moderator.webmanifest", "./profile.html", "./admin.html", "./messages.html", "./support.html", "./install.html", "./icon.svg?v=green4"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES)));
