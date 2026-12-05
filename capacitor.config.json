@@ -1,0 +1,8 @@
+{
+  "appId": "ir.agahino.app",
+  "appName": "آگهینو",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
