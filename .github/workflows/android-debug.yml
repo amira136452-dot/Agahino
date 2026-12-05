@@ -3,21 +3,7 @@ name: Build Agahino Android test APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'index.html'
-      - 'profile.html'
-      - 'messages.html'
-      - 'admin.html'
-      - 'support.html'
-      - 'support-admin.html'
-      - 'install.html'
-      - 'icon.svg'
-      - '*.webmanifest'
-      - 'sw.js'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'capacitor.config.ts'
-      - '.github/workflows/android-debug.yml'
+    branches: [main]
 
 permissions:
   contents: read
@@ -33,7 +19,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Set up Java
         uses: actions/setup-java@v4
