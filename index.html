@@ -136,7 +136,7 @@ function updateCityOptions(province,selected=''){
 }
 function toggleCustomCity(value){
  const custom=document.getElementById('customCity');
- if(custom)custom.style.display=value==='__other__'?'block':'none';
+ if(custom){custom.style.display=value==='__other__'?'block':'none';custom.required=value==='__other__';}
  if(value!=='__other__'&&custom)custom.value='';
 }
 
@@ -411,6 +411,7 @@ async function saveAd(e){
   }
   editingAdId=null;
   form.reset();
+  updateCityOptions('');
   removeSelectedImage();
   closeModal();
   step='به‌روزرسانی فهرست آگهی‌ها';
