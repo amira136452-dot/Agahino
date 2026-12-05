@@ -29,13 +29,17 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Prepare web assets
+      - name: Prepare web and logo assets
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp ./*.html ./*.svg ./*.webmanifest ./*.js www/
+          cp icon.svg assets/logo.svg
 
       - name: Generate Android project
         run: npx cap add android
+
+      - name: Generate Agahino launcher icons
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#0b8f52' --splashBackgroundColor '#0b8f52'
 
       - name: Sync Android project
         run: npx cap sync android
