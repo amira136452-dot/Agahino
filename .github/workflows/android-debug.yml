@@ -34,6 +34,7 @@ jobs:
           mkdir -p www assets
           cp ./*.html ./*.svg ./*.webmanifest ./*.js www/
           cp icon.svg assets/logo.svg
+          node -e "require('sharp')('icon.svg').resize(1024,1024).png().toFile('assets/icon-only.png').then(()=>require('sharp')({create:{width:2732,height:2732,channels:4,background:'#0b8f52'}}).png().toFile('assets/splash.png'))"
 
       - name: Generate Android project
         run: npx cap add android
