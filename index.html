@@ -405,6 +405,7 @@ async function saveAd(e){
   if(btn)btn.textContent='در حال ذخیره آگهی…';
   const row={user_id:u.id,title:document.getElementById('title').value.trim(),category:document.getElementById('category').value,price:Number(document.getElementById('price').value)||0,province:document.getElementById('province').value,city:(document.getElementById('city').value==='__other__'?document.getElementById('customCity').value.trim():document.getElementById('city').value),description:document.getElementById('description').value.trim(),attributes:collectAdAttributes(),status:'pending_review'};
   if(files.length){row.images=uploaded;row.image_path=uploaded[0].path;row.image_url=uploaded[0].url}
+  const isNewAd=!editingAdId;
   let result, savedAdId=editingAdId;
   if(editingAdId)result=await db.from('ads').update({...row,updated_at:new Date().toISOString()}).eq('id',editingAdId).eq('user_id',u.id);
   else result=await db.from('ads').insert(row).select('id').single();
@@ -419,6 +420,17 @@ async function saveAd(e){
    const {error:contactError}=await db.from('ad_contact_settings').delete().eq('ad_id',savedAdId).eq('owner_id',u.id);
    if(contactError)throw contactError;
   }
+  let aiReviewMessage='آگهی ثبت شد و برای بررسی ناظر ارسال شد.';
+  if(isNewAd){
+   step='بررسی هوشمند آگهی';
+   if(btn)btn.textContent='هوش مصنوعی در حال بررسی آگهی…';
+   const {data:reviewResult,error:reviewError}=await db.functions.invoke('review-ad',{body:{ad_id:savedAdId}});
+   if(reviewError){
+    console.warn('AI review did not complete; ad remains pending moderator review:',reviewError);
+   }else if(reviewResult?.ok){
+    aiReviewMessage=reviewResult.message||aiReviewMessage;
+   }
+  }
   editingAdId=null;
   form.reset();
   updateCityOptions('');
@@ -427,7 +439,7 @@ async function saveAd(e){
   step='به‌روزرسانی فهرست آگهی‌ها';
   await loadAds();
   document.getElementById('cards').scrollIntoView({behavior:'smooth',block:'start'});
-  toast('آگهی ثبت شد و در صف بررسی ناظر قرار گرفت.');
+  toast(aiReviewMessage);
  }catch(err){
   if(uploaded.length){
    try{await db.storage.from('ad-images').remove(uploaded.map(x=>x.path))}catch(cleanupError){console.warn('پاک‌سازی عکس‌های موقت انجام نشد:',cleanupError)}
