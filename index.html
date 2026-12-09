@@ -357,7 +357,7 @@ async function reportAd(adId){
 function closeDetail(){document.getElementById('detailModal').classList.remove('show')}
 function openImageViewer(url){const v=document.getElementById('imageViewer');document.getElementById('imageViewerImg').src=url;v.classList.add('show')}
 function closeImageViewer(){document.getElementById('imageViewer').classList.remove('show')}
-function openModal(){if(!currentUser()){toast('برای ثبت آگهی ابتدا وارد حساب کاربری شوید.');openAccount();return}editingAdId=null;document.getElementById('adForm').reset();renderCategoryFields();updateVehicleModels();document.getElementById('modal').classList.add('show')}
+async function openModal(){if(db?.auth){try{await refreshSession()}catch(err){console.warn('Session refresh before opening ad form failed:',err)}}if(!currentUser()){toast('برای ثبت آگهی ابتدا وارد حساب کاربری شوید.');openAccount();return}editingAdId=null;document.getElementById('adForm').reset();renderCategoryFields();updateVehicleModels();document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
 async function prepareImageForUpload(file){
  if(!file.type.startsWith('image/')||file.type==='image/gif')return file;
@@ -376,8 +376,9 @@ async function prepareImageForUpload(file){
 async function saveAd(e){
  e.preventDefault();
  const form=e.currentTarget;
+ if(db?.auth){try{await refreshSession()}catch(err){console.warn('Session refresh before saving ad failed:',err)}}
  const u=currentUser();
- if(!u){toast('ابتدا وارد حساب شوید.');return}
+ if(!u){toast('نشست حساب کاربری پیدا نشد؛ لطفاً یک‌بار وارد شوید.');openAccount();return}
  const btn=e.submitter||form.querySelector('button[type="submit"]');
  const originalButtonText=btn?btn.textContent:'ثبت آگهی';
  if(btn){btn.disabled=true;btn.textContent='در حال آماده‌سازی آگهی…'}
