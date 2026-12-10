@@ -45,6 +45,18 @@ jobs:
       - name: Sync Android project
         run: npx cap sync android
 
+      - name: Add Android camera permission
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          permission = '    <uses-permission android:name="android.permission.CAMERA" />\\n'
+          if 'android.permission.CAMERA' not in s:
+              s = s.replace('<application', permission + '    <application', 1)
+          p.write_text(s)
+          PY
+
       - name: Build test APK
         working-directory: android
         run: ./gradlew assembleDebug
