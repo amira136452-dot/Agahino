@@ -534,14 +534,25 @@ async function installAgahino(){
 }
 document.getElementById('image').addEventListener('change',previewSelectedImage);
 let agahinoCameraStream=null;
-function startCameraCapture(){
+async function startCameraCapture(){
  saveAdDraft();
- // Use the Android/browser native camera picker. This must be opened
- // synchronously from the user's tap; getUserMedia can lose that gesture
- // after an asynchronous permission request in installed WebViews/PWAs.
- const cameraInput=document.getElementById('cameraImage');
- if(!cameraInput){toast('امکان بازکردن دوربین وجود ندارد؛ لطفاً از گالری استفاده کنید.');return;}
- cameraInput.click();
+ const panel=document.getElementById('cameraCapturePanel');
+ const video=document.getElementById('cameraLiveVideo');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  toast('دوربین مستقیم در این مرورگر پشتیبانی نمی‌شود؛ از گالری استفاده کنید.');
+  document.getElementById('cameraImage').click();
+  return;
+ }
+ try{
+  panel.style.display='flex';
+  agahinoCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+  video.srcObject=agahinoCameraStream;
+  await video.play();
+ }catch(err){
+  closeCameraCapture();
+  console.warn('In-page camera unavailable:',err);
+  toast('دسترسی به دوربین ممکن نشد. مجوز دوربین مرورگر را بررسی کنید یا از گالری عکس انتخاب کنید.');
+ }
 }
 function closeCameraCapture(){const video=document.getElementById('cameraLiveVideo');if(agahinoCameraStream){agahinoCameraStream.getTracks().forEach(t=>t.stop());agahinoCameraStream=null;}if(video)video.srcObject=null;const panel=document.getElementById('cameraCapturePanel');if(panel)panel.style.display='none';}
 function takeCameraPhoto(){
