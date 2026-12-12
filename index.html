@@ -201,18 +201,22 @@ async function updateNotificationDot(){
  if(!dot)return;
  if(!u){dot.hidden=true;return}
  try{
-  const {count,error}=await db.from('app_notifications').select('id',{count:'exact',head:true}).eq('audience','user').eq('recipient_user_id',u.id).eq('is_read',false);
-  dot.hidden=!!error||!(count>0);
- }catch(_){dot.hidden=true}
+  const [notices,chats,support]=await Promise.all([
+   db.from('app_notifications').select('id',{count:'exact',head:true}).eq('audience','user').eq('recipient_user_id',u.id).eq('is_read',false),
+   db.from('ad_messages').select('id',{count:'exact',head:true}).neq('sender_id',u.id).is('read_at',null),
+   db.from('support_messages').select('id,support_tickets!inner(user_id)',{count:'exact',head:true}).eq('support_tickets.user_id',u.id).neq('sender_id',u.id)
+  ]);
+  const hasUnread=(notices.count||0)>0||(chats.count||0)>0||(support.count||0)>0;
+  dot.hidden=!(hasUnread);
+  if(notices.error||chats.error||support.error)console.warn('Notification badge partial query error',notices.error,chats.error,support.error);
+ }catch(e){console.warn('Notification badge error',e);dot.hidden=true}
 }
 function setupNotificationDot(){
  updateNotificationDot();
- db.channel('home-notification-dot').on('postgres_changes',{event:'*',schema:'public',table:'app_notifications'},payload=>{
-  const row=payload.new||payload.old;
-  const u=currentUser();
-  if(u&&row?.recipient_user_id===u.id)updateNotificationDot();
- }).subscribe();
- setInterval(updateNotificationDot,30000);
+ for(const table of ['app_notifications','ad_messages','support_messages']){
+  db.channel('home-dot-'+table).on('postgres_changes',{event:'*',schema:'public',table},()=>updateNotificationDot()).subscribe();
+ }
+ setInterval(updateNotificationDot,15000);
 }
 async function refreshSession(){
  const {data}=await db.auth.getSession();window.currentAgahinoUser=data.session?.user||null;updateAccountButton();
