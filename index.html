@@ -618,6 +618,7 @@ async function initializeAgahino(){
     }
    });
   await refreshSession();
+  setupNotificationDot();
   await loadAds();
   await loadActiveCampaigns();
   db.auth.onAuthStateChange((_event,session)=>{window.currentAgahinoUser=session?.user||null;updateAccountButton();updateNotificationDot();loadAds()});
