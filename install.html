@@ -28,27 +28,64 @@
 <p class="muted">نکته: اگر گزینه Install app را نمی‌بینید، حتماً صفحه را در Chrome باز کنید؛ مرورگرهای داخل برنامه‌ها معمولاً نصب را پشتیبانی نمی‌کنند.</p>
 <a class="btn" href="./" style="background:#e8f3ec;color:#087d48">بازگشت به آگهینو</a>
 </main>
+<p id="installStatus" class="muted" role="status" aria-live="polite" style="display:none;background:#fff7e6;border:1px solid #f1d49a;border-radius:12px;padding:12px;margin:12px 0;color:#694b12"></p>
 <script>
 (function(){
  let promptEvent=null;
  const button=document.getElementById('installNow');
+ const chromeLink=document.getElementById('openChrome');
  const steps=document.getElementById('steps');
+ const status=document.getElementById('installStatus');
+ function showStatus(message){
+  status.textContent=message;
+  status.style.display='block';
+  steps.classList.add('show');
+ }
+ function isAndroidChrome(){
+  return /Android/i.test(navigator.userAgent) && /Chrome\//i.test(navigator.userAgent) && !/EdgA|OPR|SamsungBrowser|YaBrowser/i.test(navigator.userAgent);
+ }
  window.addEventListener('beforeinstallprompt',function(event){
   event.preventDefault();
   promptEvent=event;
   button.textContent='آماده نصب؛ نصب کن';
+  showStatus('آماده‌اید؛ برای نصب آگهینو دکمه سبز را بزنید.');
+ });
+ window.addEventListener('appinstalled',function(){
+  promptEvent=null;
+  showStatus('آگهینو با موفقیت نصب شد. اکنون می‌توانید آن را از فهرست برنامه‌های گوشی باز کنید.');
+  button.textContent='آگهینو نصب شد';
+  button.disabled=true;
  });
  button.addEventListener('click',async function(){
   if(promptEvent){
-   promptEvent.prompt();
-   try{await promptEvent.userChoice;}catch(e){}
+   const event=promptEvent;
    promptEvent=null;
+   try{
+    await event.prompt();
+    const choice=await event.userChoice;
+    if(choice && choice.outcome==='accepted'){
+     showStatus('درخواست نصب پذیرفته شد. چند لحظه صبر کنید تا آگهینو به گوشی اضافه شود.');
+    }else{
+     showStatus('نصب انجام نشد. از منوی سه‌نقطه Chrome گزینه «Install app» یا «افزودن به صفحه اصلی» را انتخاب کنید.');
+    }
+   }catch(error){
+    showStatus('نصب خودکار در این مرورگر در دسترس نیست. از منوی سه‌نقطه Chrome و گزینه «Install app» یا «افزودن به صفحه اصلی» استفاده کنید.');
+   }
    return;
   }
-  if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){
-   steps.innerHTML='<strong>نصب در آیفون</strong><div>۱. صفحه را در Safari باز کنید.</div><div>۲. Share و سپس Add to Home Screen را بزنید.</div><div>۳. گزینه Add را انتخاب کنید.</div>';
+  if(isAndroidChrome()){
+   showStatus('این صفحه در Chrome باز است، اما نصب خودکار برای این بازدید فعال نشده. از منوی سه‌نقطه بالای Chrome گزینه «Install app» یا «افزودن به صفحه اصلی» را انتخاب کنید.');
+  }else{
+   showStatus('برای نصب، ابتدا همین نشانی را در مرورگر Google Chrome باز کنید. سپس از منوی سه‌نقطه گزینه «Install app» یا «افزودن به صفحه اصلی» را بزنید.');
   }
-  steps.classList.add('show');
+ });
+ chromeLink.addEventListener('click',function(event){
+  if(isAndroidChrome()){
+   event.preventDefault();
+   showStatus('هم‌اکنون در Chrome هستید. از منوی سه‌نقطه بالای صفحه گزینه «Install app» یا «افزودن به صفحه اصلی» را انتخاب کنید.');
+  }else{
+   showStatus('درخواست باز کردن Chrome ارسال شد. اگر باز نشد، نشانی آگهینو را کپی کنید و مستقیماً در Google Chrome باز کنید.');
+  }
  });
 })();
 </script>
