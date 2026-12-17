@@ -88,8 +88,9 @@ jobs:
           from pathlib import Path
           p = Path('android/app/build.gradle')
           s = p.read_text()
-          if 'signingConfigs {' not in s:
-              s = s.replace('    buildTypes {', """    signingConfigs {
+          if '    buildTypes {' not in s:
+              raise SystemExit('Could not locate android buildTypes block')
+          signing = """    signingConfigs {
                   release {
                       storeFile file('agahino-release.keystore')
                       storePassword System.getenv('ANDROID_SIGNING_PASSWORD')
@@ -98,14 +99,16 @@ jobs:
                   }
               }
 
-              buildTypes {""", 1)
-          if 'signingConfig signingConfigs.release' not in s:
-              marker = '        release {'
-              pos = s.find(marker, s.find('    buildTypes {'))
-              if pos == -1:
-                  raise SystemExit('Could not locate release buildType in app/build.gradle')
-              insert_at = pos + len(marker)
-              s = s[:insert_at] + '\n            signingConfig signingConfigs.release' + s[insert_at:]
+          """
+          # Configure the release entry even when the template already has
+          # an empty signingConfigs block.
+          s = s.replace('    buildTypes {', signing + '    buildTypes {', 1)
+          marker = '        release {'
+          pos = s.find(marker, s.find('    buildTypes {'))
+          if pos == -1:
+              raise SystemExit('Could not locate release buildType in app/build.gradle')
+          insert_at = pos + len(marker)
+          s = s[:insert_at] + '\n            signingConfig signingConfigs.release' + s[insert_at:]
           p.write_text(s)
           PY
 
