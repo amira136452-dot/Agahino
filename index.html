@@ -316,8 +316,7 @@ async function handleAuth(e){
 }
 async function demoLogout(){await db.auth.signOut();window.currentAgahinoUser=null;updateAccountButton();closeAccount();toast('از حساب خارج شدید.');await loadAds()}
 function adStatusLabel(status){return ({draft:'پیش‌نویس',pending_review:'در انتظار بررسی ناظر',published:'منتشر شده',rejected:'رد شده',sold:'فروخته شده',archived:'بایگانی شده'})[status]||'در حال بررسی وضعیت'}
-async function showMyAds(){
- const u=currentUser();if(!u){toast('ابتدا وارد حساب کاربری شوید.');return}
+async function showMyAds(){await refreshSession();const u=currentUser();if(!u){toast('ابتدا وارد حساب کاربری شوید.');return}
  const {data,error}=await db.from('ads').select('*').eq('user_id',u.id).order('created_at',{ascending:false});
  if(error){toast('دریافت آگهی‌های شما انجام نشد: '+error.message);return}
  document.getElementById('cards').innerHTML=data.length?data.map(x=>'<article class="listing"><div class="listing-body"><h3>'+escapeHtml(x.title)+'</h3><div class="price">'+money(x.price)+'</div><p>'+escapeHtml(x.city)+' — <b>'+escapeHtml(adStatusLabel(x.status))+'</b></p><div class="top-actions"><button class="btn light detail-btn" onclick="editAd(\''+x.id+'\')">ویرایش</button><button class="btn outline detail-btn" onclick="toggleAdStatus(\''+x.id+'\',\''+x.status+'\')">'+(x.status==='sold'?'درخواست بازنشر و بررسی مجدد':'علامت‌گذاری به‌عنوان فروخته‌شده')+'</button><button class="btn outline detail-btn" onclick="deleteAd(\''+x.id+'\')">حذف</button></div></div></article>').join(''):'<div class="empty">هنوز آگهی‌ای ثبت نکرده‌اید.</div>';
@@ -361,16 +360,14 @@ async function showAdDetail(id){
  document.getElementById('detailContent').innerHTML+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px"><button class="btn primary" onclick="startConversation(\''+a.id+'\',\''+a.user_id+'\')">💬 سؤال از فروشنده</button><button class="btn outline" onclick="reportAd(\''+a.id+'\')">گزارش آگهی</button></div>';
  document.getElementById('detailModal').classList.add('show')
 }
-async function startConversation(adId,sellerId){
- const u=currentUser();if(!u){toast('برای پیام دادن ابتدا وارد حساب شوید.');closeDetail();openAccount();return}
+async function startConversation(adId,sellerId){await refreshSession();const u=currentUser();if(!u){toast('برای پیام دادن ابتدا وارد حساب شوید.');closeDetail();openAccount();return}
  if(u.id===sellerId){toast('این آگهی متعلق به خود شماست.');return}
  const {data:existing}=await db.from('ad_conversations').select('id').eq('ad_id',adId).eq('buyer_id',u.id).maybeSingle();
  let conversationId=existing?.id;
  if(!conversationId){const {data,error}=await db.from('ad_conversations').insert({ad_id:adId,buyer_id:u.id,seller_id:sellerId}).select('id').single();if(error){toast('شروع گفت‌وگو انجام نشد: '+error.message);return}conversationId=data.id}
  location.href='./messages.html?conversation='+encodeURIComponent(conversationId);
 }
-async function reportAd(adId){
- const u=currentUser();if(!u){toast('برای گزارش آگهی ابتدا وارد حساب شوید.');openAccount();return}
+async function reportAd(adId){await refreshSession();const u=currentUser();if(!u){toast('برای گزارش آگهی ابتدا وارد حساب شوید.');openAccount();return}
  const reason=prompt('علت گزارش را وارد کنید: fraud / wrong_information / prohibited_item / spam / abuse / other','other');
  if(!reason)return;
  const allowed=['fraud','wrong_information','prohibited_item','spam','abuse','other'];
