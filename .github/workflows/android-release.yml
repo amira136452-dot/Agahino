@@ -114,6 +114,8 @@ jobs:
 
       - name: Build signed APK and AAB
         working-directory: android
+        env:
+          ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
         run: ./gradlew assembleRelease bundleRelease
 
       - name: Upload signed release files
